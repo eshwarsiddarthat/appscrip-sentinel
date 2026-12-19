@@ -1,0 +1,1401 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Appscrip Sentinel | Operations Intelligence</title>
+<style>
+:root {
+    --bg: #080e1b;
+    --surface: #111a2b;
+    --surface-2: #172338;
+    --border: #26344b;
+    --text: #edf3ff;
+    --muted: #91a0b8;
+    --blue: #5795ff;
+    --cyan: #42d5e8;
+    --green: #36d399;
+    --red: #fb7185;
+    --amber: #fbbf24;
+}
+* {
+    box-sizing: border-box;
+}
+body {
+    margin: 0;
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+}
+button, input, select {
+    font: inherit;
+}
+button {
+    cursor: pointer;
+}
+.app {
+    display: flex;
+    min-height: 100vh;
+}
+.sidebar {
+    width: 245px;
+    background: #0c1424;
+    border-right: 1px solid var(--border);
+    padding: 25px 17px;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+}
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 9px 29px;
+}
+.brand-icon {
+    width: 39px;
+    height: 39px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, #367af5, #42d5e8);
+    font-size: 21px;
+    font-weight: 800;
+    color: white;
+}
+.brand h1 {
+    margin: 0;
+    font-size: 17px;
+    letter-spacing: .2px;
+}
+.brand p {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 1.5px;
+}
+.nav-label {
+    color: #65748d;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    padding: 15px 11px 10px;
+}
+.nav-item {
+    width: 100%;
+    border: 0;
+    color: #a9b7cb;
+    background: transparent;
+    padding: 12px 13px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    border-radius: 9px;
+    margin: 3px 0;
+    text-align: left;
+    font-size: 13px;
+    transition: .2s;
+}
+.nav-item:hover {
+    background: #17243a;
+    color: white;
+}
+.nav-item.active {
+    color: white;
+    background: #1b3760;
+    box-shadow: inset 3px 0 #5795ff;
+}
+.nav-icon {
+    width: 20px;
+    text-align: center;
+    font-size: 16px;
+}
+.sidebar-bottom {
+    margin-top: auto;
+    padding: 15px 10px 0;
+}
+.system-card {
+    background: #121f32;
+    border: 1px solid var(--border);
+    padding: 14px;
+    border-radius: 11px;
+}
+.system-card strong {
+    display: block;
+    font-size: 12px;
+    margin-bottom: 8px;
+}
+.system-card span {
+    font-size: 11px;
+    color: var(--muted);
+}
+.main {
+    flex: 1;
+    min-width: 0;
+}
+.topbar {
+    height: 76px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 32px;
+    background: #0d1728;
+    gap: 15px;
+}
+.topbar h2 {
+    font-size: 18px;
+    margin: 0;
+}
+.topbar p {
+    color: var(--muted);
+    margin: 5px 0 0;
+    font-size: 11px;
+}
+.top-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+.connection {
+    color: var(--muted);
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.connection-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--amber);
+    display: inline-block;
+}
+.connection.online .connection-dot {
+    background: var(--green);
+    box-shadow: 0 0 10px #36d39988;
+}
+.connection.offline .connection-dot {
+    background: var(--red);
+}
+.refresh-btn {
+    background: #1b3760;
+    color: #dbeafe;
+    border: 1px solid #31558a;
+    border-radius: 8px;
+    padding: 9px 13px;
+    font-size: 11px;
+}
+.refresh-btn:hover {
+    background: #254a7e;
+}
+.content {
+    max-width: 1550px;
+    margin: auto;
+    padding: 29px 32px 40px;
+}
+.page-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 23px;
+}
+.page-heading h2 {
+    margin: 0;
+    font-size: 22px;
+    letter-spacing: -.5px;
+}
+.page-heading p {
+    margin: 7px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+}
+.live-label {
+    color: var(--green);
+    background: #123329;
+    border: 1px solid #245b48;
+    padding: 7px 11px;
+    border-radius: 20px;
+    font-size: 10px;
+    white-space: nowrap;
+}
+.stats {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 21px;
+}
+.stat-card {
+    background: linear-gradient(145deg, #15233a, #111a2b);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 19px;
+    min-width: 0;
+}
+.stat-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.stat-name {
+    color: var(--muted);
+    font-size: 11px;
+}
+.stat-icon {
+    width: 31px;
+    height: 31px;
+    border-radius: 9px;
+    display: grid;
+    place-items: center;
+    background: #203a5e;
+    color: #8dbaff;
+    font-size: 15px;
+}
+.stat-value {
+    font-size: 29px;
+    font-weight: 750;
+    margin-top: 15px;
+    letter-spacing: -.8px;
+}
+.stat-note {
+    color: #71829c;
+    font-size: 10px;
+    margin-top: 5px;
+}
+.stat-card.danger .stat-icon {
+    background: #472333;
+    color: #ff9cac;
+}
+.stat-card.success .stat-icon {
+    background: #153b36;
+    color: #63e6bb;
+}
+.stat-card.warning .stat-icon {
+    background: #46371e;
+    color: #ffd16a;
+}
+.grid-two {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+    gap: 17px;
+    margin-bottom: 18px;
+}
+.panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 20px;
+    min-width: 0;
+}
+.panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 19px;
+}
+.panel-header h3 {
+    font-size: 14px;
+    margin: 0;
+}
+.panel-subtitle {
+    color: var(--muted);
+    font-size: 10px;
+    margin-top: 5px;
+}
+.panel-action {
+    color: #80afff;
+    background: transparent;
+    border: 0;
+    font-size: 11px;
+}
+.chart {
+    display: flex;
+    height: 175px;
+    align-items: flex-end;
+    gap: 9px;
+    padding: 12px 4px 0;
+    border-bottom: 1px solid var(--border);
+}
+.chart-column {
+    flex: 1;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+}
+.bar-track {
+    width: 100%;
+    height: 135px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+.bar {
+    width: min(28px, 75%);
+    min-height: 3px;
+    border-radius: 5px 5px 0 0;
+    background: linear-gradient(180deg, #4bc6e9, #3679ed);
+    transition: height .3s;
+}
+.chart-label {
+    color: #7789a4;
+    font-size: 9px;
+}
+.chart-legend {
+    display: flex;
+    gap: 18px;
+    margin-top: 14px;
+    color: var(--muted);
+    font-size: 10px;
+}
+.legend-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 6px;
+    background: var(--cyan);
+}
+.health-list {
+    display: flex;
+    flex-direction: column;
+    gap: 19px;
+    padding: 4px 0;
+}
+.health-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+.health-label {
+    color: #aebbd0;
+    font-size: 11px;
+}
+.health-value {
+    font-size: 12px;
+    font-weight: 700;
+}
+.health-track {
+    height: 7px;
+    background: #25334a;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-top: 8px;
+}
+.health-fill {
+    height: 100%;
+    border-radius: 20px;
+    background: linear-gradient(90deg, #367af5, #42d5e8);
+}
+.health-fill.green {
+    background: linear-gradient(90deg, #199c76, #46d9a7);
+}
+.health-fill.red {
+    background: linear-gradient(90deg, #c3445d, #fb7185);
+}
+.panel.full {
+    margin-bottom: 18px;
+}
+.table-tools {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+.search, .filter {
+    background: #0c1525;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 11px;
+    font-size: 11px;
+    outline: none;
+    min-width: 0;
+}
+.search {
+    width: 190px;
+}
+.search:focus, .filter:focus {
+    border-color: var(--blue);
+}
+.table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 11px;
+    min-width: 510px;
+}
+th {
+    color: #8292aa;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    padding: 12px 10px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+}
+td {
+    color: #c5d0e1;
+    padding: 13px 10px;
+    border-bottom: 1px solid #202d41;
+    vertical-align: middle;
+}
+tbody tr:hover {
+    background: #17243a;
+}
+tbody tr:last-child td {
+    border-bottom: 0;
+}
+.device-name {
+    color: #edf3ff;
+    font-weight: 600;
+}
+.secondary {
+    color: #7f90aa;
+    font-size: 10px;
+    margin-top: 4px;
+}
+.status, .severity {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+.status.online, .status.processed, .status.resolved {
+    color: #65e6b8;
+    background: #153a32;
+}
+.status.offline, .status.open, .status.failed {
+    color: #ff9aaa;
+    background: #482633;
+}
+.status.acknowledged, .status.pending {
+    color: #f9d27a;
+    background: #44361e;
+}
+.status.unknown {
+    color: #b9c5d8;
+    background: #28364a;
+}
+.severity.critical, .severity.high {
+    color: #ff9aaa;
+    background: #482633;
+}
+.severity.medium {
+    color: #f9d27a;
+    background: #44361e;
+}
+.severity.low {
+    color: #78c6ff;
+    background: #193653;
+}
+.action-btn {
+    border: 1px solid #365b90;
+    background: #1b3760;
+    color: #dceaff;
+    padding: 7px 9px;
+    border-radius: 6px;
+    font-size: 10px;
+    margin: 2px;
+}
+.action-btn.resolve {
+    background: #153a32;
+    border-color: #28654f;
+    color: #75e4b7;
+}
+.action-btn:hover {
+    filter: brightness(1.25);
+}
+.empty {
+    text-align: center;
+    color: #8292aa;
+    padding: 28px 10px;
+}
+.event-id {
+    color: #83b5ff;
+    font-family: Consolas, monospace;
+}
+.payload {
+    max-width: 230px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #91a0b8;
+}
+.view {
+    display: none;
+}
+.view.active {
+    display: block;
+}
+.footer {
+    display: flex;
+    justify-content: space-between;
+    color: #63738c;
+    font-size: 10px;
+    padding: 10px 2px;
+}
+.toast {
+    position: fixed;
+    right: 25px;
+    bottom: 25px;
+    background: #183b32;
+    border: 1px solid #28654f;
+    color: #a2f3d2;
+    border-radius: 9px;
+    padding: 13px 18px;
+    font-size: 12px;
+    opacity: 0;
+    transform: translateY(12px);
+    transition: .25s;
+    pointer-events: none;
+    z-index: 10;
+}
+.toast.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+.loading {
+    color: var(--muted);
+    text-align: center;
+    padding: 25px;
+    font-size: 12px;
+}
+@media (max-width: 1100px) {
+    .stats {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+@media (max-width: 850px) {
+    .sidebar {
+        width: 205px;
+    }
+    .grid-two {
+        grid-template-columns: 1fr;
+    }
+    .content {
+        padding: 23px 20px;
+    }
+    .topbar {
+        padding: 0 20px;
+    }
+}
+@media (max-width: 650px) {
+    .app {
+        display: block;
+    }
+    .sidebar {
+        width: 100%;
+        padding: 12px;
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+    }
+    .brand {
+        padding: 3px 8px 12px;
+    }
+    .nav-label, .sidebar-bottom {
+        display: none;
+    }
+    .nav-list {
+        display: flex;
+        overflow-x: auto;
+        gap: 5px;
+    }
+    .nav-item {
+        width: auto;
+        white-space: nowrap;
+        padding: 10px;
+        margin: 0;
+    }
+    .nav-item.active {
+        box-shadow: inset 0 -3px #5795ff;
+    }
+    .topbar {
+        height: auto;
+        min-height: 66px;
+        padding: 13px 16px;
+    }
+    .topbar h2 {
+        font-size: 15px;
+    }
+    .connection {
+        font-size: 9px;
+    }
+    .refresh-btn {
+        padding: 8px;
+    }
+    .content {
+        padding: 20px 13px;
+    }
+    .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+    .stat-card {
+        padding: 14px;
+    }
+    .stat-value {
+        font-size: 24px;
+    }
+    .page-heading h2 {
+        font-size: 19px;
+    }
+    .panel {
+        padding: 14px;
+    }
+    .table-tools {
+        flex-wrap: wrap;
+    }
+    .search {
+        width: 100%;
+    }
+    .footer {
+        flex-direction: column;
+        gap: 7px;
+    }
+}
+</style>
+</head>
+<body>
+<div class="app">
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">S</div>
+            <div>
+                <h1>APPSCRIP</h1>
+                <p>SENTINEL PLATFORM</p>
+            </div>
+        </div>
+
+        <div class="nav-label">WORKSPACE</div>
+        <nav class="nav-list">
+            <button class="nav-item active" data-view="overview">
+                <span class="nav-icon">◫</span> Overview
+            </button>
+            <button class="nav-item" data-view="devices">
+                <span class="nav-icon">▣</span> Devices
+            </button>
+            <button class="nav-item" data-view="incidents">
+                <span class="nav-icon">⚑</span> Incidents
+            </button>
+            <button class="nav-item" data-view="events">
+                <span class="nav-icon">⌁</span> Event Explorer
+            </button>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="system-card">
+                <strong>System status</strong>
+                <span id="sidebarStatus">Checking services...</span>
+            </div>
+        </div>
+    </aside>
+
+    <div class="main">
+        <header class="topbar">
+            <div>
+                <h2 id="topTitle">Operations Overview</h2>
+                <p>Real-time device intelligence & incident response</p>
+            </div>
+            <div class="top-actions">
+                <div class="connection" id="connection">
+                    <span class="connection-dot"></span>
+                    <span id="connectionText">Connecting...</span>
+                </div>
+                <button class="refresh-btn" id="refreshButton">↻ Refresh</button>
+            </div>
+        </header>
+
+        <main class="content">
+            <section class="view active" id="overviewView">
+                <div class="page-heading">
+                    <div>
+                        <h2>Operations overview</h2>
+                        <p>Monitor your connected infrastructure from one place.</p>
+                    </div>
+                    <span class="live-label">● LIVE MONITORING</span>
+                </div>
+
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <span class="stat-name">Total devices</span>
+                            <span class="stat-icon">▣</span>
+                        </div>
+                        <div class="stat-value" id="totalDevices">0</div>
+                        <div class="stat-note">Registered infrastructure</div>
+                    </div>
+                    <div class="stat-card success">
+                        <div class="stat-top">
+                            <span class="stat-name">Online devices</span>
+                            <span class="stat-icon">✓</span>
+                        </div>
+                        <div class="stat-value" id="onlineDevices">0</div>
+                        <div class="stat-note">Currently operational</div>
+                    </div>
+                    <div class="stat-card danger">
+                        <div class="stat-top">
+                            <span class="stat-name">Offline devices</span>
+                            <span class="stat-icon">!</span>
+                        </div>
+                        <div class="stat-value" id="offlineDevices">0</div>
+                        <div class="stat-note">Require attention</div>
+                    </div>
+                    <div class="stat-card warning">
+                        <div class="stat-top">
+                            <span class="stat-name">Open incidents</span>
+                            <span class="stat-icon">⚑</span>
+                        </div>
+                        <div class="stat-value" id="openIncidents">0</div>
+                        <div class="stat-note">Awaiting resolution</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <span class="stat-name">Total events</span>
+                            <span class="stat-icon">⌁</span>
+                        </div>
+                        <div class="stat-value" id="totalEvents">0</div>
+                        <div class="stat-note">Events received</div>
+                    </div>
+                </div>
+
+                <div class="grid-two">
+                    <section class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <h3>Event activity</h3>
+                                <div class="panel-subtitle">Events grouped by recent hour</div>
+                            </div>
+                            <span class="live-label">ACTIVITY</span>
+                        </div>
+                        <div class="chart" id="activityChart"></div>
+                        <div class="chart-legend">
+                            <span><i class="legend-dot"></i>Received events</span>
+                        </div>
+                    </section>
+
+                    <section class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <h3>Infrastructure health</h3>
+                                <div class="panel-subtitle">Current device availability</div>
+                            </div>
+                        </div>
+                        <div class="health-list" id="healthPanel"></div>
+                    </section>
+                </div>
+
+                <section class="panel full">
+                    <div class="panel-header">
+                        <div>
+                            <h3>Device monitoring</h3>
+                            <div class="panel-subtitle">Live status of registered devices</div>
+                        </div>
+                        <button class="panel-action" data-go="devices">View all devices →</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Device</th>
+                                    <th>Device ID</th>
+                                    <th>Location</th>
+                                    <th>Status</th>
+                                    <th>Last seen</th>
+                                </tr>
+                            </thead>
+                            <tbody id="overviewDeviceTable">
+                                <tr><td colspan="5" class="loading">Loading devices...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="panel full">
+                    <div class="panel-header">
+                        <div>
+                            <h3>Recent incidents</h3>
+                            <div class="panel-subtitle">Latest operational alerts</div>
+                        </div>
+                        <button class="panel-action" data-go="incidents">View all incidents →</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Incident</th>
+                                    <th>Device</th>
+                                    <th>Severity</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="overviewIncidentTable"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </section>
+
+            <section class="view" id="devicesView">
+                <div class="page-heading">
+                    <div>
+                        <h2>Device monitoring</h2>
+                        <p>Inspect registered devices and their operational status.</p>
+                    </div>
+                </div>
+                <section class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <h3>Registered devices</h3>
+                            <div class="panel-subtitle" id="deviceCount">0 devices</div>
+                        </div>
+                        <input class="search" id="deviceSearch" placeholder="Search devices...">
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Device</th>
+                                    <th>Device ID</th>
+                                    <th>Location</th>
+                                    <th>Status</th>
+                                    <th>Last seen</th>
+                                </tr>
+                            </thead>
+                            <tbody id="deviceTable"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </section>
+
+            <section class="view" id="incidentsView">
+                <div class="page-heading">
+                    <div>
+                        <h2>Incident management</h2>
+                        <p>Investigate, acknowledge and resolve operational incidents.</p>
+                    </div>
+                </div>
+                <section class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <h3>Incident register</h3>
+                            <div class="panel-subtitle" id="incidentCount">0 incidents</div>
+                        </div>
+                        <div class="table-tools">
+                            <input class="search" id="incidentSearch" placeholder="Search incidents...">
+                            <select class="filter" id="incidentFilter">
+                                <option value="all">All statuses</option>
+                                <option value="open">Open</option>
+                                <option value="acknowledged">Acknowledged</option>
+                                <option value="resolved">Resolved</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Incident</th>
+                                    <th>Device</th>
+                                    <th>Severity</th>
+                                    <th>Status</th>
+                                    <th>Created</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="incidentTable"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </section>
+
+            <section class="view" id="eventsView">
+                <div class="page-heading">
+                    <div>
+                        <h2>Event explorer</h2>
+                        <p>Inspect incoming telemetry and event processing results.</p>
+                    </div>
+                </div>
+                <section class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <h3>Event stream</h3>
+                            <div class="panel-subtitle" id="eventCount">0 events</div>
+                        </div>
+                        <input class="search" id="eventSearch" placeholder="Search events...">
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Event ID</th>
+                                    <th>Device</th>
+                                    <th>Event type</th>
+                                    <th>Payload</th>
+                                    <th>Processing</th>
+                                    <th>Timestamp</th>
+                                </tr>
+                            </thead>
+                            <tbody id="eventTable"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </section>
+
+            <div class="footer">
+                <span>APPSCRIP SENTINEL · OPERATIONS INTELLIGENCE</span>
+                <span id="lastUpdated">Waiting for dashboard data...</span>
+            </div>
+        </main>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = "http://127.0.0.1:8000";
+const WS_URL = "ws://127.0.0.1:8000/ws";
+
+let socket = null;
+let reconnectDelay = 2000;
+let reconnectTimer = null;
+let devicesData = [];
+let eventsData = [];
+let incidentsData = [];
+let toastTimer = null;
+
+const $ = id => document.getElementById(id);
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+function formatDate(value) {
+    if (!value) return "—";
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "—";
+    return date.toLocaleString();
+}
+
+function relativeTime(value) {
+    if (!value) return "Never";
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "—";
+    const seconds = Math.max(0, Math.floor((Date.now() - date.getTime()) / 1000));
+    if (seconds < 60) return `${seconds}s ago`;
+    if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
+    if (seconds < 86400) return `${Math.floor(seconds / 3600)}h ago`;
+    return `${Math.floor(seconds / 86400)}d ago`;
+}
+
+function statusClass(value) {
+    const allowed = ["online", "offline", "open", "acknowledged", "resolved", "processed", "pending", "failed"];
+    return allowed.includes(String(value).toLowerCase()) ? String(value).toLowerCase() : "unknown";
+}
+
+function statusBadge(value) {
+    const safe = escapeHTML(value || "unknown");
+    return `<span class="status ${statusClass(value)}">${safe}</span>`;
+}
+
+function severityBadge(value) {
+    const severity = String(value || "medium").toLowerCase();
+    const allowed = ["critical", "high", "medium", "low"];
+    const safe = allowed.includes(severity) ? severity : "medium";
+    return `<span class="severity ${safe}">${escapeHTML(safe)}</span>`;
+}
+
+function showToast(message, isError = false) {
+    const toast = $("toast");
+    toast.textContent = message;
+    toast.style.background = isError ? "#482633" : "#183b32";
+    toast.style.borderColor = isError ? "#8d4055" : "#28654f";
+    toast.style.color = isError ? "#ffb4c0" : "#a2f3d2";
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove("show"), 2800);
+}
+
+function setConnection(state, message) {
+    $("connection").className = `connection ${state}`;
+    $("connectionText").textContent = message;
+    $("sidebarStatus").textContent = state === "online"
+        ? "● API connection operational"
+        : state === "offline"
+            ? "● Backend unavailable"
+            : "● Reconnecting to services";
+}
+
+function showView(view) {
+    document.querySelectorAll(".view").forEach(section => section.classList.remove("active"));
+    document.querySelectorAll(".nav-item").forEach(button => button.classList.toggle("active", button.dataset.view === view));
+
+    $(`${view}View`).classList.add("active");
+
+    const titles = {
+        overview: "Operations Overview",
+        devices: "Device Monitoring",
+        incidents: "Incident Management",
+        events: "Event Explorer"
+    };
+
+    $("topTitle").textContent = titles[view] || "Operations Overview";
+}
+
+function renderStats() {
+    const online = devicesData.filter(device => device.status === "online").length;
+    const offline = devicesData.filter(device => device.status === "offline").length;
+    const open = incidentsData.filter(incident => incident.status === "open").length;
+
+    $("totalDevices").textContent = devicesData.length;
+    $("onlineDevices").textContent = online;
+    $("offlineDevices").textContent = offline;
+    $("openIncidents").textContent = open;
+    $("totalEvents").textContent = eventsData.length;
+
+    const total = devicesData.length;
+    const onlinePercent = total ? Math.round(online / total * 100) : 0;
+    const offlinePercent = total ? Math.round(offline / total * 100) : 0;
+
+    $("healthPanel").innerHTML = `
+        <div>
+            <div class="health-row">
+                <span class="health-label">Online devices</span>
+                <strong class="health-value">${onlinePercent}%</strong>
+            </div>
+            <div class="health-track"><div class="health-fill green" style="width:${onlinePercent}%"></div></div>
+        </div>
+        <div>
+            <div class="health-row">
+                <span class="health-label">Offline devices</span>
+                <strong class="health-value">${offlinePercent}%</strong>
+            </div>
+            <div class="health-track"><div class="health-fill red" style="width:${offlinePercent}%"></div></div>
+        </div>
+        <div>
+            <div class="health-row">
+                <span class="health-label">Open incidents</span>
+                <strong class="health-value">${open}</strong>
+            </div>
+            <div class="health-track"><div class="health-fill" style="width:${incidentsData.length ? Math.min(100, open / incidentsData.length * 100) : 0}%"></div></div>
+        </div>
+        <div>
+            <div class="health-row">
+                <span class="health-label">Event records</span>
+                <strong class="health-value">${eventsData.length}</strong>
+            </div>
+            <div class="health-track"><div class="health-fill" style="width:${eventsData.length ? 100 : 0}%"></div></div>
+        </div>
+    `;
+}
+
+function renderActivityChart() {
+    const now = new Date();
+    const buckets = Array.from({ length: 8 }, (_, index) => {
+        const start = new Date(now.getTime() - (7 - index) * 60 * 60 * 1000);
+        const end = new Date(start.getTime() + 60 * 60 * 1000);
+        const count = eventsData.filter(event => {
+            const time = new Date(event.timestamp);
+            return !Number.isNaN(time.getTime()) && time >= start && time < end;
+        }).length;
+        return {
+            label: start.toLocaleTimeString([], { hour: "2-digit" }),
+            count
+        };
+    });
+
+    const max = Math.max(1, ...buckets.map(bucket => bucket.count));
+
+    $("activityChart").innerHTML = buckets.map(bucket => `
+        <div class="chart-column" title="${bucket.count} events">
+            <div class="bar-track">
+                <div class="bar" style="height:${Math.max(3, bucket.count / max * 100)}%"></div>
+            </div>
+            <span class="chart-label">${escapeHTML(bucket.label)}</span>
+        </div>
+    `).join("");
+}
+
+function renderDeviceRows(target, devices) {
+    if (!devices.length) {
+        $(target).innerHTML = `<tr><td colspan="5" class="empty">No devices found.</td></tr>`;
+        return;
+    }
+
+    $(target).innerHTML = devices.map(device => `
+        <tr>
+            <td><div class="device-name">${escapeHTML(device.name)}</div></td>
+            <td><span class="event-id">${escapeHTML(device.device_id)}</span></td>
+            <td>${escapeHTML(device.location || "—")}</td>
+            <td>${statusBadge(device.status)}</td>
+            <td title="${escapeHTML(formatDate(device.last_seen))}">${escapeHTML(relativeTime(device.last_seen))}</td>
+        </tr>
+    `).join("");
+}
+
+function renderIncidentRows(target, incidents, showActions = false) {
+    if (!incidents.length) {
+        $(target).innerHTML = `<tr><td colspan="${showActions ? 6 : 4}" class="empty">No incidents match your filters.</td></tr>`;
+        return;
+    }
+
+    $(target).innerHTML = incidents.map(incident => `
+        <tr>
+            <td>
+                <div class="device-name">${escapeHTML(incident.title)}</div>
+                <div class="secondary">Incident #${escapeHTML(incident.id)}</div>
+            </td>
+            <td>${escapeHTML(incident.device_id || "—")}</td>
+            <td>${severityBadge(incident.severity)}</td>
+            <td>${statusBadge(incident.status)}</td>
+            ${showActions ? `
+                <td>${escapeHTML(formatDate(incident.created_at))}</td>
+                <td>
+                    ${incident.status === "open" ? `<button class="action-btn" data-incident="${Number(incident.id)}" data-status="acknowledged">Acknowledge</button>` : ""}
+                    ${incident.status !== "resolved" ? `<button class="action-btn resolve" data-incident="${Number(incident.id)}" data-status="resolved">Resolve</button>` : "—"}
+                </td>
+            ` : ""}
+        </tr>
+    `).join("");
+}
+
+function renderEventRows(target, events) {
+    if (!events.length) {
+        $(target).innerHTML = `<tr><td colspan="6" class="empty">No events found.</td></tr>`;
+        return;
+    }
+
+    $(target).innerHTML = events.map(event => {
+        const payload = JSON.stringify(event.payload ?? {});
+        return `
+            <tr>
+                <td><span class="event-id">${escapeHTML(event.event_id)}</span></td>
+                <td>${escapeHTML(event.device_id)}</td>
+                <td>${escapeHTML(event.event_type)}</td>
+                <td><div class="payload" title="${escapeHTML(payload)}">${escapeHTML(payload)}</div></td>
+                <td>${statusBadge(event.processing_status)}</td>
+                <td>${escapeHTML(formatDate(event.timestamp))}</td>
+            </tr>
+        `;
+    }).join("");
+}
+
+function renderDashboard() {
+    renderStats();
+    renderActivityChart();
+
+    renderDeviceRows("overviewDeviceTable", devicesData.slice(0, 5));
+    renderDeviceRows("deviceTable", filterDevices());
+
+    renderIncidentRows("overviewIncidentTable", incidentsData.slice(0, 5));
+    renderIncidentRows("incidentTable", filterIncidents(), true);
+
+    renderEventRows("eventTable", filterEvents());
+
+    $("deviceCount").textContent = `${devicesData.length} registered devices`;
+    $("incidentCount").textContent = `${incidentsData.length} total incidents`;
+    $("eventCount").textContent = `${eventsData.length} total events`;
+
+    $("lastUpdated").textContent = `Last synchronized: ${new Date().toLocaleTimeString()}`;
+}
+
+function filterDevices() {
+    const query = ($("deviceSearch")?.value || "").toLowerCase();
+    return devicesData.filter(device =>
+        `${device.name} ${device.device_id} ${device.location || ""} ${device.status}`.toLowerCase().includes(query)
+    );
+}
+
+function filterIncidents() {
+    const query = ($("incidentSearch")?.value || "").toLowerCase();
+    const status = $("incidentFilter")?.value || "all";
+
+    return incidentsData.filter(incident => {
+        const matchesQuery = `${incident.title} ${incident.device_id} ${incident.status} ${incident.severity}`.toLowerCase().includes(query);
+        const matchesStatus = status === "all" || incident.status === status;
+        return matchesQuery && matchesStatus;
+    });
+}
+
+function filterEvents() {
+    const query = ($("eventSearch")?.value || "").toLowerCase();
+    return eventsData.filter(event =>
+        `${event.event_id} ${event.device_id} ${event.event_type} ${JSON.stringify(event.payload || {})} ${event.processing_status}`.toLowerCase().includes(query)
+    );
+}
+
+async function loadDashboard() {
+    try {
+        const responses = await Promise.all([
+            fetch(`${API}/api/devices/`),
+            fetch(`${API}/api/events/`),
+            fetch(`${API}/api/incidents/`)
+        ]);
+
+        if (responses.some(response => !response.ok)) {
+            throw new Error("One or more API requests failed.");
+        }
+
+        const [devices, events, incidents] = await Promise.all(
+            responses.map(response => response.json())
+        );
+
+        if (!Array.isArray(devices) || !Array.isArray(events) || !Array.isArray(incidents)) {
+            throw new Error("Unexpected API response format.");
+        }
+
+        devicesData = devices;
+        eventsData = events;
+        incidentsData = incidents;
+
+        setConnection(
+            socket && socket.readyState === WebSocket.OPEN ? "online" : "connecting",
+            socket && socket.readyState === WebSocket.OPEN
+                ? "Backend connected · Live updates active"
+                : "API connected · Live updates reconnecting"
+        );
+
+        renderDashboard();
+    } catch (error) {
+        setConnection("offline", "Backend disconnected");
+        $("lastUpdated").textContent = `Dashboard unavailable: ${error.message}`;
+    }
+}
+
+async function updateIncident(id, status) {
+    try {
+        const response = await fetch(
+            `${API}/api/incidents/${encodeURIComponent(id)}/status?status=${encodeURIComponent(status)}`,
+            { method: "PATCH" }
+        );
+
+        if (!response.ok) {
+            let detail = "Unable to update incident.";
+            try {
+                const result = await response.json();
+                detail = result.detail || detail;
+            } catch (error) {
+                detail = "Unable to update incident.";
+            }
+            throw new Error(detail);
+        }
+
+        await loadDashboard();
+        showToast(`Incident successfully ${status}.`);
+    } catch (error) {
+        showToast(error.message, true);
+    }
+}
+
+function connectWebSocket() {
+    if (
+        socket &&
+        (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING)
+    ) {
+        return;
+    }
+
+    try {
+        socket = new WebSocket(WS_URL);
+    } catch (error) {
+        scheduleReconnect();
+        return;
+    }
+
+    socket.onopen = () => {
+        reconnectDelay = 2000;
+        setConnection("online", "Backend connected · Live updates active");
+        loadDashboard();
+    };
+
+    socket.onmessage = message => {
+        try {
+            const data = JSON.parse(message.data);
+            if (["event_created", "incident_updated", "device_updated"].includes(data.type)) {
+                loadDashboard();
+            }
+        } catch (error) {
+            console.error("Invalid WebSocket message:", error);
+        }
+    };
+
+    socket.onclose = () => {
+        setConnection("connecting", "Reconnecting to live updates...");
+        scheduleReconnect();
+    };
+
+    socket.onerror = () => {
+        socket.close();
+    };
+}
+
+function scheduleReconnect() {
+    if (reconnectTimer) return;
+
+    reconnectTimer = setTimeout(() => {
+        reconnectTimer = null;
+        connectWebSocket();
+        reconnectDelay = Math.min(reconnectDelay * 2, 15000);
+    }, reconnectDelay);
+}
+
+document.querySelectorAll(".nav-item").forEach(button => {
+    button.addEventListener("click", () => showView(button.dataset.view));
+});
+
+document.querySelectorAll("[data-go]").forEach(button => {
+    button.addEventListener("click", () => showView(button.dataset.go));
+});
+
+$("refreshButton").addEventListener("click", loadDashboard);
+
+$("deviceSearch").addEventListener("input", () => {
+    renderDeviceRows("deviceTable", filterDevices());
+});
+
+$("incidentSearch").addEventListener("input", () => {
+    renderIncidentRows("incidentTable", filterIncidents(), true);
+});
+
+$("incidentFilter").addEventListener("change", () => {
+    renderIncidentRows("incidentTable", filterIncidents(), true);
+});
+
+$("eventSearch").addEventListener("input", () => {
+    renderEventRows("eventTable", filterEvents());
+});
+
+document.addEventListener("click", event => {
+    const button = event.target.closest("[data-incident]");
+    if (!button) return;
+
+    updateIncident(button.dataset.incident, button.dataset.status);
+});
+
+loadDashboard();
+connectWebSocket();
+setInterval(loadDashboard, 10000);
+</script>
+</body>
+</html>
