@@ -47,6 +47,7 @@ The project demonstrates event ingestion, rule-based incident detection, WebSock
 ## Technology Stack
 
 **Backend**
+
 - Python
 - FastAPI
 - SQLAlchemy
@@ -55,11 +56,13 @@ The project demonstrates event ingestion, rule-based incident detection, WebSock
 - WebSockets
 
 **Frontend**
+
 - HTML
 - CSS
 - JavaScript
 
 **Testing and Tools**
+
 - Pytest
 - HTTPX
 - Git and GitHub
@@ -104,7 +107,6 @@ appscrip-sentinel/
 │   │   ├── events.py
 │   │   ├── incidents.py
 │   │   └── rules.py
-│   ├── __init__.py
 │   ├── database.py
 │   ├── event_processor.py
 │   ├── init_db.py
@@ -122,7 +124,6 @@ appscrip-sentinel/
 │   ├── test_api.py
 │   └── README.md
 |
-├── .gitignore
 ├── requirements.txt
 └── README.md
 ```
@@ -164,17 +165,15 @@ uvicorn backend.main:app --reload
 
 Backend:
 
-`http://127.0.0.1:8000`
+http://127.0.0.1:8000
 
 Swagger API documentation:
 
-`http://127.0.0.1:8000/docs`
+http://127.0.0.1:8000/docs
 
 ### 6. Start the frontend
 
-Open a second terminal from the project root and activate the virtual environment if needed.
-
-Run:
+Open a second terminal from the project root:
 
 ```bash
 python -m http.server 5500 --directory backend/frontend
@@ -182,13 +181,11 @@ python -m http.server 5500 --directory backend/frontend
 
 Open the dashboard:
 
-`http://127.0.0.1:5500/index.html`
+http://127.0.0.1:5500/index.html
 
 ### 7. Run the device simulator
 
-Open a third terminal from the project root and activate the virtual environment if needed.
-
-Run:
+Open a third terminal from the project root:
 
 ```bash
 python simulator/device_simulator.py
@@ -251,9 +248,7 @@ This project uses FastAPI and SQLite to keep local setup simple while demonstrat
 
 WebSockets provide live dashboard updates, while REST APIs support device registration, event ingestion, and incident management.
 
-The simulator demonstrates persistent buffering and replay during network interruptions.
-
-SQLite and the current in-process monitoring implementation are intended for a lightweight demonstration, not a multi-node production deployment.
+The simulator demonstrates persistent buffering and replay during network interruptions. SQLite and the current in-process monitoring implementation are intended for a lightweight demonstration, not a multi-node production deployment.
 
 ## Future Improvements
 
