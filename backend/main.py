@@ -12,6 +12,7 @@ from backend.routes.rules import router as rules_router
 from backend.routes.incidents import router as incidents_router
 
 from backend.database import SessionLocal
+from backend.init_db import initialize_database
 from backend.models import Event
 from backend.event_processor import process_event
 from backend.websocket_manager import manager
@@ -63,6 +64,8 @@ def health_check():
 @app.on_event("startup")
 async def startup_tasks():
     global silence_monitor_task
+
+    initialize_database()
 
     db = SessionLocal()
 
