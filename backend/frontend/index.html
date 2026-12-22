@@ -968,8 +968,13 @@ tbody tr:last-child td {
 <div class="toast" id="toast"></div>
 
 <script>
-const API = "http://127.0.0.1:8000";
-const WS_URL = "ws://127.0.0.1:8000/ws";
+const API = window.location.port === "5500"
+    ? "http://127.0.0.1:8000"
+    : window.location.origin;
+
+const WS_URL = window.location.port === "5500"
+    ? "ws://127.0.0.1:8000/ws"
+    : `${window.location.protocol === "https:" ? "wss:" : "ws:"}//${window.location.host}/ws`;
 
 let socket = null;
 let reconnectDelay = 2000;

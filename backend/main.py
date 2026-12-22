@@ -1,8 +1,10 @@
 
 import asyncio
+from pathlib import Path
 
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 
 from backend.routes.devices import router as devices_router
 from backend.routes.events import router as events_router
@@ -46,9 +48,8 @@ silence_monitor_task = None
 
 @app.get("/")
 def home():
-    return {
-        "message": "Appscrip Operations Platform is running"
-    }
+    frontend_file = Path(__file__).parent / "frontend" / "index.html"
+    return FileResponse(frontend_file)
 
 
 @app.get("/health")
