@@ -48,10 +48,15 @@ def process_event(db: Session, event: Event, allow_recovery: bool = True):
 
     for rule in rules:
         triggered = False
+        numeric_value = None
+
         value = event.payload.get(event.event_type)
 
         if value is None:
             value = event.payload.get("value")
+
+        if value is None:
+            value = event.payload.get("temperature")
 
         if rule.condition == "event_type":
             triggered = True
